@@ -357,6 +357,14 @@ table.data td.wrap { white-space: normal; min-width: 120px; }
 .btn-secondary:active { transform: scale(.98); }
 .btn-secondary svg { color: var(--accent); }
 
+/* ---------- Storage notice (saved data couldn't be fully read) ---------- */
+.storage-notice { background: var(--expense-soft); color: var(--expense-ink); border: 1px solid #f1d3cf; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; }
+.storage-notice strong { font-size: 15px; }
+.storage-notice p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+.storage-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.error-screen { max-width: 560px; margin: 48px auto; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.error-screen p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+
 /* ---------- Forms ---------- */
 .field { display: flex; flex-direction: column; gap: 7px; font-weight: 500; font-size: 13.5px; color: var(--ink-2); }
 .field input, .field select {

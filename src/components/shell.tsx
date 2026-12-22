@@ -10,7 +10,7 @@ import {
 import { NAV } from "./nav";
 import { logout } from "@/app/login/actions";
 import { availableMonths, isMonthKey, periodLabel, todayISO } from "@/lib/data";
-import { normalize, replaceStore, useStore } from "@/lib/local-store";
+import { check, downloadRaw, previousCopy, replaceStore, startFresh, useStore, useStoreHealth } from "@/lib/local-store";
 import { EMPTY_STORE } from "@/lib/types";
 
 const ICONS = {
@@ -98,7 +98,7 @@ export function Shell({ displayName, children }: { displayName: string; children
             <UserMenu displayName={displayName} />
           </div>
         </header>
-        <main className="content">{children}</main>
+        <main className="content"><StorageNotice />{children}</main>
       </div>
     </div>
   );
@@ -195,13 +195,18 @@ function BackupItems({ onDone }: { onDone: () => void }) {
         alert("הקובץ אינו גיבוי של הדשבורד.");
         return;
       }
-      const next = normalize(raw);
-      const count = next.entries.length + next.sales.length + next.loans.length + next.orders.length + next.employees.length + next.campaigns.length;
-      if (!confirm(`לטעון ${count} רשומות מהקובץ? הנתונים שבדפדפן הזה יוחלפו בנתוני הקובץ.`)) return;
+      const { store: next, dropped, total } = check(raw);
+      const count = total - dropped;
+      if (count === 0 && total > 0) {
+        alert("אף רשומה בקובץ לא תקינה, ולכן לא נטען דבר. הנתונים שבדפדפן לא השתנו.");
+        return;
+      }
+      const skipped = dropped ? `\n${dropped} רשומות פגומות (בלי תאריך, סכום או שם) לא ייטענו.` : "";
+      if (!confirm(`לטעון ${count} רשומות מהקובץ? הנתונים שבדפדפן הזה יוחלפו בנתוני הקובץ.${skipped}`)) return;
       replaceStore(next);
       onDone();
-    } catch {
-      alert("לא ניתן לקרוא את הקובץ.");
+    } catch (err) {
+      alert(err instanceof SyntaxError ? "לא ניתן לקרוא את הקובץ." : err instanceof Error ? err.message : "הטעינה נכשלה.");
     } finally {
       if (fileRef.current) fileRef.current.value = "";
     }
@@ -219,5 +224,50 @@ function BackupItems({ onDone }: { onDone: () => void }) {
       </button>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
     </>
+  );
+}
+
+/** Shown when the saved data couldn't be fully read. Saving is blocked (or the original is kept) until the user chooses. */
+function StorageNotice() {
+  const health = useStoreHealth();
+  if (health.status === "ok") return null;
+  const save = () => downloadRaw(`finance-damaged-${todayISO()}.json`);
+  const prev = previousCopy();
+  const restore = () => {
+    if (!prev) return;
+    if (!confirm(`לשחזר את העותק הקודם (${prev.total - prev.dropped} רשומות)? מומלץ להוריד קודם את העותק הנוכחי.`)) return;
+    try { replaceStore(prev.store); } catch (err) { alert(err instanceof Error ? err.message : "השחזור נכשל."); }
+  };
+  const fresh = () => {
+    if (!confirm("להתחיל מחדש עם נתונים ריקים? העותק הנוכחי יישמר בצד בדפדפן, אבל מומלץ להוריד אותו קודם.")) return;
+    try { startFresh(); } catch (err) { alert(err instanceof Error ? err.message : "הפעולה נכשלה."); }
+  };
+  if (health.status === "blocked") {
+    return (
+      <div className="storage-notice" role="alert">
+        <strong>הדפדפן חוסם את הנתונים של האתר</strong>
+        <p>לא ניתן לקרוא או לשמור נתונים, ולכן השמירה כבויה. בדקו שהאתר לא פתוח במצב גלישה פרטית ושהגדרות הפרטיות של הדפדפן מאפשרות לו לשמור נתונים, ואז רעננו את הדף.</p>
+      </div>
+    );
+  }
+  if (health.status === "repaired") {
+    return (
+      <div className="storage-notice" role="status">
+        <strong>{health.dropped} רשומות פגומות לא מוצגות</strong>
+        <p>הן חסרות תאריך, סכום או שם. שאר הנתונים תקינים. הנתונים המקוריים נשמרים בצד לפני השמירה הבאה, ואפשר גם להוריד אותם עכשיו.</p>
+        <div className="storage-actions"><button className="btn-secondary" type="button" onClick={save}><Download size={15} aria-hidden /> הורדת הנתונים המקוריים</button></div>
+      </div>
+    );
+  }
+  return (
+    <div className="storage-notice" role="alert">
+      <strong>הנתונים השמורים בדפדפן פגומים</strong>
+      <p>לא ניתן לקרוא אותם, ולכן השמירה כבויה כדי שלא יימחקו. הורידו קודם עותק שלהם, ואז טענו גיבוי מתפריט החשבון{prev ? ", שחזרו את העותק הקודם" : ""} או התחילו מחדש.</p>
+      <div className="storage-actions">
+        <button className="btn-secondary" type="button" onClick={save}><Download size={15} aria-hidden /> הורדת העותק הפגום</button>
+        {prev && <button className="btn-secondary" type="button" onClick={restore}>שחזור העותק הקודם</button>}
+        <button className="btn-secondary" type="button" onClick={fresh}>התחלה מחדש</button>
+      </div>
+    </div>
   );
 }
