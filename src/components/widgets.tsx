@@ -8,6 +8,7 @@ import { formatILS, formatPercent, formatSignedPercent } from "@/lib/format";
 import { TONE_HEX } from "@/lib/tones";
 import { Empty } from "./empty";
 import { CountUp } from "./count-up";
+import { AgentButton } from "./agent-deals";
 
 export { Empty };
 
@@ -177,7 +178,7 @@ export function EmployeesTable({ s }: { s: Summary }) {
             <tbody>
               {s.employees.map((e) => (
                 <tr key={e.id}>
-                  <td style={{ fontWeight: 600 }}>{e.name}</td>
+                  <td><AgentButton id={e.id} name={e.name} count={e.salesCount} /></td>
                   <td className="num">
                     <span>{formatILS(e.sales)}</span> {e.target > 0 && <span className="muted">/ {formatILS(e.target)}</span>}
                   </td>
