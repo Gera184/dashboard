@@ -1,8 +1,28 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Archive, ArchiveRestore, Check, Plus, Trash2 } from "lucide-react";
 import { addCampaign, addEmployee, addEntry, addLoan, addOrder, addSale, setEmployeeArchived, setOrderPaid, updateEmployee, type FormState, guard } from "@/lib/actions";
+
+/**
+ * Runs a save from a form. Unlike a React form action, the form is cleared only after a successful save,
+ * so a validation error keeps everything the user typed.
+ */
+function useSaveForm(fn: (prev: FormState, fd: FormData) => Promise<FormState>, { resetOnOk = true } = {}) {
+  const [state, setState] = useState<FormState>(undefined);
+  const [pending, setPending] = useState(false);
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (pending) return;
+    const form = e.currentTarget;
+    setPending(true);
+    const next = await guard(fn)(state, new FormData(form));
+    setPending(false);
+    setState(next);
+    if (next?.ok && resetOnOk) form.reset();
+  };
+  return [state, onSubmit, pending] as const;
+}
 
 function Status({ state, okText }: { state: FormState; okText: string }) {
   const [showOk, setShowOk] = useState(false);
@@ -18,13 +38,13 @@ function Status({ state, okText }: { state: FormState; okText: string }) {
 }
 
 export function EntryForm({ type, categories, defaultDate }: { type: "income" | "expense"; categories: string[]; defaultDate: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(guard(addEntry), undefined);
+  const [state, action, pending] = useSaveForm(addEntry);
   const id = useId();
   const firstRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (state?.ok) firstRef.current?.focus(); }, [state?.nonce, state?.ok]);
   const isIncome = type === "income";
   return (
-    <form action={action} className="entry-form">
+    <form onSubmit={action} className="entry-form">
       <input type="hidden" name="type" value={type} />
       <label className="field">
         <span>תאריך</span>
@@ -53,9 +73,9 @@ export function EntryForm({ type, categories, defaultDate }: { type: "income" | 
 }
 
 export function EmployeeForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(guard(addEmployee), undefined);
+  const [state, action, pending] = useSaveForm(addEmployee);
   return (
-    <form action={action} className="entry-form">
+    <form onSubmit={action} className="entry-form">
       <label className="field">
         <span>שם הנציג</span>
         <input name="name" required maxLength={60} autoComplete="off" />
@@ -78,9 +98,9 @@ export function EmployeeForm() {
 }
 
 export function SaleForm({ employees, defaultDate }: { employees: { id: string; name: string }[]; defaultDate: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(guard(addSale), undefined);
+  const [state, action, pending] = useSaveForm(addSale);
   return (
-    <form action={action} className="entry-form">
+    <form onSubmit={action} className="entry-form">
       <label className="field">
         <span>נציג</span>
         <select name="employeeId" required defaultValue="">
@@ -110,9 +130,9 @@ export function SaleForm({ employees, defaultDate }: { employees: { id: string; 
 }
 
 export function EmployeeSettings({ id, target, commissionRate }: { id: string; target: number; commissionRate: number }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(guard(updateEmployee), undefined);
+  const [state, action, pending] = useSaveForm(updateEmployee, { resetOnOk: false });
   return (
-    <form action={action} className="inline-form">
+    <form onSubmit={action} className="inline-form">
       <input type="hidden" name="id" value={id} />
       <label>
         <span className="visually-hidden">יעד חודשי</span>
@@ -152,10 +172,10 @@ export function DeleteButton({ action, id, confirmText, label = "מחיקה" }: 
 }
 
 export function SalaryForm({ people, defaultDate }: { people: string[]; defaultDate: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(guard(addEntry), undefined);
+  const [state, action, pending] = useSaveForm(addEntry);
   const id = useId();
   return (
-    <form action={action} className="entry-form">
+    <form onSubmit={action} className="entry-form">
       <input type="hidden" name="type" value="expense" />
       <input type="hidden" name="category" value="משכורות" />
       <label className="field">
@@ -185,9 +205,9 @@ export function SalaryForm({ people, defaultDate }: { people: string[]; defaultD
 }
 
 export function LoanForm({ defaultDate }: { defaultDate: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(guard(addLoan), undefined);
+  const [state, action, pending] = useSaveForm(addLoan);
   return (
-    <form action={action} className="entry-form">
+    <form onSubmit={action} className="entry-form">
       <label className="field">
         <span>ממי ההלוואה</span>
         <input name="lender" required maxLength={60} autoComplete="off" placeholder="לדוגמה: בנק הפועלים" />
@@ -222,10 +242,10 @@ export function LoanForm({ defaultDate }: { defaultDate: string }) {
 }
 
 export function OrderForm({ clients, defaultDate }: { clients: string[]; defaultDate: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(guard(addOrder), undefined);
+  const [state, action, pending] = useSaveForm(addOrder);
   const id = useId();
   return (
-    <form action={action} className="entry-form">
+    <form onSubmit={action} className="entry-form">
       <label className="field">
         <span>לקוח</span>
         <input name="client" list={`${id}-clients`} required maxLength={80} autoComplete="off" placeholder="שם הלקוח" />
@@ -286,10 +306,10 @@ export function ArchiveToggle({ id, archived, name }: { id: string; archived: bo
 }
 
 export function CampaignForm({ employees, types, defaultDate }: { employees: { id: string; name: string }[]; types: string[]; defaultDate: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(guard(addCampaign), undefined);
+  const [state, action, pending] = useSaveForm(addCampaign);
   const id = useId();
   return (
-    <form action={action} className="entry-form">
+    <form onSubmit={action} className="entry-form">
       <label className="field">
         <span>נציג</span>
         <select name="employeeId" required defaultValue="">
