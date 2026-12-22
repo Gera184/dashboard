@@ -6,6 +6,7 @@ import { summarize } from "@/lib/data";
 import { IncomeExpenseChart } from "@/components/charts/income-expense-chart";
 import { ExpenseDonut } from "@/components/charts/expense-donut";
 import { CashFlowChart } from "@/components/charts/cash-flow-chart";
+import { AgentDeals } from "@/components/agent-deals";
 import { EmployeesTable, ExpenseByCategory, GettingStarted, IncomeBySource, MonthStats, SummaryCards } from "@/components/widgets";
 
 export function DashboardView() {
@@ -27,6 +28,7 @@ export function DashboardView() {
         <ExpenseDonut data={s.expenseCategories} total={s.totals.expenses} label={s.label} month={month} />
         <IncomeExpenseChart daily={s.daily} weekly={s.weekly} label={s.label} income={s.totals.income} expenses={s.totals.expenses} />
       </div>
+      <AgentDeals store={store} month={month} />
     </>
   );
 }

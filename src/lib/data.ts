@@ -219,6 +219,12 @@ export const salesFor = (store: Store, month: string): Sale[] =>
     .filter((s) => monthOf(s.date) === month)
     .sort((a, b) => (a.date === b.date ? b.createdAt.localeCompare(a.createdAt) : b.date.localeCompare(a.date)));
 
+/** One agent's sales, newest first: all of them, or only those in `month`. */
+export const agentSales = (store: Store, employeeId: string, month?: string): Sale[] =>
+  store.sales
+    .filter((s) => s.employeeId === employeeId && (!month || monthOf(s.date) === month))
+    .sort((a, b) => (a.date === b.date ? b.createdAt.localeCompare(a.createdAt) : b.date.localeCompare(a.date)));
+
 export type Point = { label: string; income: number; expenses: number };
 
 export function summarize(store: Store, month: string) {

@@ -8,6 +8,7 @@ import { ArchiveToggle, DeleteButton, EmployeeForm, EmployeeSettings, SaleForm }
 import { Empty } from "@/components/empty";
 import { Progress } from "@/components/widgets";
 import { deleteEmployee, deleteSale } from "@/lib/actions";
+import { AgentButton, AgentDeals } from "@/components/agent-deals";
 
 export function EmployeesView() {
   const { store, month } = useMonthData();
@@ -50,7 +51,7 @@ export function EmployeesView() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className={r.archived ? "archived" : undefined}>
-                    <td style={{ fontWeight: 600 }}>{r.name}{r.archived && <small className="muted"> · בארכיון</small>}</td>
+                    <td><AgentButton id={r.id} name={r.name} count={r.salesCount} />{r.archived && <small className="muted"> · בארכיון</small>}</td>
                     <td className="num">{formatILS(r.sales)}</td>
                     <td className="num">{formatILS(r.commission)}</td>
                     <td><Progress value={r.progress} /></td>
@@ -85,7 +86,7 @@ export function EmployeesView() {
                 {sales.map((x) => (
                   <tr key={x.id}>
                     <td className="num">{formatDate(x.date)}</td>
-                    <td style={{ fontWeight: 600 }}>{names.get(x.employeeId)}</td>
+                    <td>{names.has(x.employeeId) ? <AgentButton id={x.employeeId} name={names.get(x.employeeId)!} /> : null}</td>
                     <td className="num end">{formatILS(x.amount)}</td>
                     <td className="wrap muted">{x.note}</td>
                     <td className="end">
@@ -98,6 +99,7 @@ export function EmployeesView() {
           </div>
         )}
       </section>
+      <AgentDeals store={store} month={month} />
     </>
   );
 }

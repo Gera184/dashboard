@@ -511,3 +511,60 @@ table.data td.wrap { white-space: normal; min-width: 120px; }
 
 /* Archived sales agents (left the business): kept for history, shown quieter */
 .data tr.archived td { opacity: .62; }
+
+/* ---------- Agent deals: clickable name + side sheet ---------- */
+.agent-btn {
+  display: inline-flex; align-items: baseline; gap: 8px; background: none; border: 0; padding: 4px 6px; margin: -4px -6px;
+  border-radius: 8px; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; text-align: start;
+  transition: background-color .15s, color .15s;
+}
+.agent-btn .agent-name { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.agent-btn:hover { color: var(--accent-deep); background: var(--accent-soft); }
+.agent-btn:hover .agent-name { text-decoration-color: rgba(15, 107, 85, .4); }
+.agent-btn:active { transform: scale(.98); }
+.agent-count { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+/* Docked to the left edge (the sidebar sits on the right in RTL). */
+dialog.sheet {
+  margin: 0 auto 0 0; inset-block: 0; height: 100dvh; max-height: 100dvh; width: min(460px, 100vw); max-width: 100vw;
+  border: 0; padding: 0; background: var(--card); color: var(--ink); box-shadow: var(--shadow-pop);
+  border-radius: 0 var(--r-lg) var(--r-lg) 0; overscroll-behavior: contain;
+}
+dialog.sheet[open] { animation: sheet-in .38s var(--ease-out); }
+dialog.sheet::backdrop { background: rgba(12, 23, 36, .45); backdrop-filter: blur(2px); animation: fadein .3s; }
+@keyframes sheet-in { from { transform: translateX(-24px); opacity: 0; } }
+.sheet-body { padding: 22px 24px 28px; display: grid; gap: 18px; align-content: start; }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sheet-head h2 { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.2; }
+.sheet-head p { margin: 4px 0 0; font-size: 13px; }
+.sheet-head .icon-btn { margin: -6px; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--canvas); border: 1px solid var(--hairline); border-radius: 999px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 8px 12px; border-radius: 999px; font: inherit; font-size: 13.5px; color: var(--ink-2); cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s; }
+.seg button[aria-checked="true"] { background: #fff; color: var(--accent-deep); font-weight: 600; box-shadow: var(--shadow); }
+.sheet-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.sheet-stats div { padding: 12px 14px; }
+.sheet-stats div + div { border-inline-start: 1px solid var(--hairline); }
+.sheet-stats dt { font-size: 12px; color: var(--muted); }
+.sheet-stats dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 21px; font-weight: 600; }
+.sheet-progress { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+.sheet-progress .progress { flex: 1; }
+.deal-list { list-style: none; margin: 0; padding: 0; }
+.deal-list li + li .deal, .deal-list li.with-month + li .deal { border-top: 1px solid var(--hairline); }
+.deal-list li.with-month .deal { border-top: 0; }
+.deal-month { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 14px 2px 6px; border-bottom: 1px solid var(--border); }
+.deal-list li:first-child .deal-month { padding-top: 0; }
+.deal { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; padding: 12px 2px; }
+.deal-main { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.deal-main strong { font-size: 16px; font-weight: 600; }
+.deal-main .muted { font-size: 13px; }
+.deal-sub { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; grid-column: 1; }
+.deal-note { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); }
+.faint { color: var(--faint); }
+.deal > form { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+@media (max-width: 520px) {
+  dialog.sheet { inset-block: auto 0; margin: auto 0 0; width: 100vw; height: auto; max-height: 88dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  dialog.sheet[open] { animation-name: sheet-up; }
+  .sheet-body { padding: 18px 18px 24px; }
+  .sheet-stats dd { font-size: 18px; }
+}
+@keyframes sheet-up { from { transform: translateY(32px); opacity: 0; } }
