@@ -59,6 +59,7 @@ export function availableMonths(store: Store) {
   const set = new Set<string>([now]);
   for (const e of store.entries) set.add(monthOf(e.date));
   for (const s of store.sales) set.add(monthOf(s.date));
+  for (const c of store.campaigns) set.add(monthOf(c.date));
   for (const o of store.orders) {
     set.add(monthOf(o.date));
     if (o.paidDate) set.add(monthOf(o.paidDate));
@@ -287,4 +288,22 @@ export function categorySuggestions(store: Store, type: Entry["type"]) {
   const presets = type === "income" ? INCOME_SOURCES : EXPENSE_CATEGORIES.filter((c) => c !== SALARY_CATEGORY);
   const used = store.entries.filter((e) => e.type === type && e.category !== SALARY_CATEGORY).map((e) => e.category);
   return [...new Set([...presets, ...used])];
+}
+
+// ---------- Marketing budgets ----------
+export const CAMPAIGN_TYPES = ["פייסבוק / אינסטגרם", "גוגל", "טיקטוק", "יוטיוב", "לינקדאין", "שילוט / דפוס", "רדיו", "אחר"];
+
+export const campaignsFor = (store: Store, month: string) =>
+  store.campaigns
+    .filter((c) => monthOf(c.date) === month)
+    .sort((a, b) => (a.date === b.date ? b.createdAt.localeCompare(a.createdAt) : b.date.localeCompare(a.date)));
+
+/** Campaign types already used, then the default list, without repeats. */
+export const campaignTypeSuggestions = (store: Store) => [...new Set([...store.campaigns.map((c) => c.campaignType), ...CAMPAIGN_TYPES])];
+
+/** Total marketing budget per agent id in `month`. */
+export function budgetByAgent(store: Store, month: string) {
+  const m = new Map<string, number>();
+  for (const c of campaignsFor(store, month)) m.set(c.employeeId, round2((m.get(c.employeeId) ?? 0) + c.budget));
+  return m;
 }

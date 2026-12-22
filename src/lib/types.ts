@@ -52,6 +52,17 @@ export type Order = {
   createdAt: string;
 };
 
-export type Store = { version: 1; entries: Entry[]; employees: Employee[]; sales: Sale[]; loans: Loan[]; orders: Order[] };
+/** Marketing budget given to an agent for a campaign in a month. Shown on its own page; not added to expenses. */
+export type Campaign = {
+  id: string;
+  employeeId: string;
+  date: string; // YYYY-MM-DD, decides the month it belongs to
+  budget: number; // ₪
+  campaignType: string; // e.g. פייסבוק, גוגל
+  note?: string;
+  createdAt: string;
+};
 
-export const EMPTY_STORE: Store = { version: 1, entries: [], employees: [], sales: [], loans: [], orders: [] };
+export type Store = { version: 1; entries: Entry[]; employees: Employee[]; sales: Sale[]; loans: Loan[]; orders: Order[]; campaigns: Campaign[] };
+
+export const EMPTY_STORE: Store = { version: 1, entries: [], employees: [], sales: [], loans: [], orders: [], campaigns: [] };

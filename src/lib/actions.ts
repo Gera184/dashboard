@@ -107,7 +107,7 @@ export async function updateEmployee(_prev: FormState, fd: FormData): Promise<Fo
 export async function deleteEmployee(fd: FormData) {
   const id = String(fd.get("id") ?? "");
   updateStore((s) => {
-    if (s.sales.some((x) => x.employeeId === id)) return;
+    if (s.sales.some((x) => x.employeeId === id) || s.campaigns.some((c) => c.employeeId === id)) return;
     s.employees = s.employees.filter((e) => e.id !== id);
   }, { beforeDelete: true });
 }
@@ -203,5 +203,31 @@ export async function deleteOrder(fd: FormData) {
   const id = String(fd.get("id") ?? "");
   updateStore((s) => {
     s.orders = s.orders.filter((o) => o.id !== id);
+  }, { beforeDelete: true });
+}
+
+// ---------- Marketing budgets ----------
+export async function addCampaign(_prev: FormState, fd: FormData): Promise<FormState> {
+  const employeeId = String(fd.get("employeeId") ?? "");
+  const date = parseDate(fd.get("date"));
+  const budget = parseAmount(fd.get("budget"));
+  const campaignType = text(fd, "campaignType", 60);
+  const note = text(fd, "note", 200);
+  if (!date) return { error: "יש לבחור תאריך תקין." };
+  if (budget === null) return { error: "יש להזין תקציב חיובי." };
+  if (!campaignType) return { error: "יש לבחור או לכתוב סוג קמפיין." };
+  const ok = updateStore((s) => {
+    if (!s.employees.some((e) => e.id === employeeId && !e.archived)) return false;
+    s.campaigns.push({ id: newId(), employeeId, date, budget, campaignType, note: note || undefined, createdAt: new Date().toISOString() });
+    return true;
+  });
+  if (!ok) return { error: "יש לבחור נציג." };
+  return done();
+}
+
+export async function deleteCampaign(fd: FormData) {
+  const id = String(fd.get("id") ?? "");
+  updateStore((s) => {
+    s.campaigns = s.campaigns.filter((c) => c.id !== id);
   }, { beforeDelete: true });
 }
