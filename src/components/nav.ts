@@ -5,5 +5,6 @@ export const NAV = [
   { slug: "salaries", label: "משכורות", icon: "salaries" },
   { slug: "loans", label: "הלוואות", icon: "loans" },
   { slug: "employees", label: "נציגים ועמלות", icon: "employees" },
+  { slug: "marketing", label: "תקציב שיווק", icon: "marketing" },
   { slug: "clients", label: "לקוחות והזמנות", icon: "clients" },
 ] as const;

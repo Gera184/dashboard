@@ -17,6 +17,7 @@ export function normalize(raw: unknown): Store {
     sales: Array.isArray(r.sales) ? r.sales : [],
     loans: Array.isArray(r.loans) ? r.loans : [],
     orders: Array.isArray(r.orders) ? r.orders : [],
+    campaigns: Array.isArray(r.campaigns) ? r.campaigns : [], // missing in data saved before this feature
   };
 }
 

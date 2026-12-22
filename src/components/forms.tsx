@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { Archive, ArchiveRestore, Check, Plus, Trash2 } from "lucide-react";
-import { addEmployee, addEntry, addLoan, addOrder, addSale, setEmployeeArchived, setOrderPaid, updateEmployee, type FormState, guard } from "@/lib/actions";
+import { addCampaign, addEmployee, addEntry, addLoan, addOrder, addSale, setEmployeeArchived, setOrderPaid, updateEmployee, type FormState, guard } from "@/lib/actions";
 
 function Status({ state, okText }: { state: FormState; okText: string }) {
   const [showOk, setShowOk] = useState(false);
@@ -281,6 +281,44 @@ export function ArchiveToggle({ id, archived, name }: { id: string; archived: bo
       <button type="submit" className="icon-btn" aria-label={label} title={label}>
         {archived ? <ArchiveRestore size={16} aria-hidden /> : <Archive size={16} aria-hidden />}
       </button>
+    </form>
+  );
+}
+
+export function CampaignForm({ employees, types, defaultDate }: { employees: { id: string; name: string }[]; types: string[]; defaultDate: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(guard(addCampaign), undefined);
+  const id = useId();
+  return (
+    <form action={action} className="entry-form">
+      <label className="field">
+        <span>נציג</span>
+        <select name="employeeId" required defaultValue="">
+          <option value="" disabled>בחירת נציג</option>
+          {employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+        </select>
+      </label>
+      <label className="field">
+        <span>תקציב (₪)</span>
+        <input name="budget" type="number" inputMode="decimal" min="0.01" step="0.01" max="1000000000" required dir="ltr" placeholder="0" />
+      </label>
+      <label className="field">
+        <span>סוג קמפיין</span>
+        <input name="campaignType" list={`${id}-types`} required maxLength={60} autoComplete="off" placeholder="לדוגמה: פייסבוק / אינסטגרם" />
+        <datalist id={`${id}-types`}>{types.map((t) => <option key={t} value={t} />)}</datalist>
+      </label>
+      <label className="field">
+        <span>תאריך</span>
+        <input name="date" type="date" required defaultValue={defaultDate} />
+      </label>
+      <label className="field grow">
+        <span>הערה <small className="muted">(לא חובה)</small></span>
+        <input name="note" maxLength={200} placeholder="לדוגמה: שם הקמפיין" />
+      </label>
+      <button className="btn-primary" type="submit" disabled={pending}>
+        <Plus size={16} aria-hidden />
+        {pending ? "שומר…" : "הוספת תקציב"}
+      </button>
+      <div className="form-status"><Status state={state} okText="התקציב נשמר" /></div>
     </form>
   );
 }

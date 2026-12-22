@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Banknote, Bell, Calendar, ChartNoAxesColumn, ChevronDown, CircleMinus, CirclePlus, House, Landmark,
-  Download, LogOut, Menu, Upload, ShieldCheck, Users, UsersRound, X,
+  Download, LogOut, Megaphone, Menu, Upload, ShieldCheck, Users, UsersRound, X,
 } from "lucide-react";
 import { NAV } from "./nav";
 import { logout } from "@/app/login/actions";
@@ -15,7 +15,7 @@ import { EMPTY_STORE } from "@/lib/types";
 
 const ICONS = {
   house: House, income: CirclePlus, expenses: CircleMinus, salaries: Banknote, loans: Landmark,
-  employees: Users, clients: UsersRound,
+  employees: Users, marketing: Megaphone, clients: UsersRound,
 } as const;
 
 function usePopover() {
@@ -191,12 +191,12 @@ function BackupItems({ onDone }: { onDone: () => void }) {
   const importFile = async (file: File) => {
     try {
       const raw = JSON.parse(await file.text());
-      if (!raw || typeof raw !== "object" || !["entries", "employees", "sales", "loans", "orders"].some((k) => Array.isArray(raw[k]))) {
+      if (!raw || typeof raw !== "object" || !["entries", "employees", "sales", "loans", "orders", "campaigns"].some((k) => Array.isArray(raw[k]))) {
         alert("הקובץ אינו גיבוי של הדשבורד.");
         return;
       }
       const next = normalize(raw);
-      const count = next.entries.length + next.sales.length + next.loans.length + next.orders.length + next.employees.length;
+      const count = next.entries.length + next.sales.length + next.loans.length + next.orders.length + next.employees.length + next.campaigns.length;
       if (!confirm(`לטעון ${count} רשומות מהקובץ? הנתונים שבדפדפן הזה יוחלפו בנתוני הקובץ.`)) return;
       replaceStore(next);
       onDone();

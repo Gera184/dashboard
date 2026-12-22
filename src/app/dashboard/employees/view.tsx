@@ -2,7 +2,7 @@
 
 import { useMonthData } from "@/lib/use-month-data";
 import { Loading } from "@/components/loading";
-import { defaultDateFor, employeeRows, formatDate, monthLabel, salesFor } from "@/lib/data";
+import { budgetByAgent, defaultDateFor, employeeRows, formatDate, monthLabel, salesFor } from "@/lib/data";
 import { formatILS } from "@/lib/format";
 import { ArchiveToggle, DeleteButton, EmployeeForm, EmployeeSettings, SaleForm } from "@/components/forms";
 import { Empty } from "@/components/empty";
@@ -19,6 +19,8 @@ export function EmployeesView() {
   const sales = salesFor(store, month);
   const names = new Map(store.employees.map((e) => [e.id, e.name]));
   const totalCommission = rows.reduce((s, r) => s + r.commission, 0);
+  const budgets = budgetByAgent(store, month);
+  const hasAnyCampaign = new Set(store.campaigns.map((c) => c.employeeId));
 
   return (
     <>
@@ -46,7 +48,7 @@ export function EmployeesView() {
           <div className="table-scroll">
             <table className="data">
               <thead>
-                <tr><th>נציג</th><th>מכירות החודש</th><th>עמלה</th><th>עמידה ביעד</th><th>יעד חודשי (₪) · עמלה (%)</th><th><span className="visually-hidden">פעולות</span></th></tr>
+                <tr><th>נציג</th><th>מכירות החודש</th><th>עמלה</th><th>תקציב שיווק</th><th>עמידה ביעד</th><th>יעד חודשי (₪) · עמלה (%)</th><th><span className="visually-hidden">פעולות</span></th></tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
@@ -54,11 +56,12 @@ export function EmployeesView() {
                     <td><AgentButton id={r.id} name={r.name} count={r.salesCount} />{r.archived && <small className="muted"> · בארכיון</small>}</td>
                     <td className="num">{formatILS(r.sales)}</td>
                     <td className="num">{formatILS(r.commission)}</td>
+                    <td className="num">{budgets.has(r.id) ? formatILS(budgets.get(r.id)!) : <span className="muted">—</span>}</td>
                     <td><Progress value={r.progress} /></td>
                     <td><EmployeeSettings key={`${r.target}-${r.commissionRate}`} id={r.id} target={r.target} commissionRate={r.commissionRate} /></td>
                     <td className="end">
-                      {hasAnySales.has(r.id) ? (
-                        // Deleting would remove their sales from past months' income, so only archiving is offered.
+                      {hasAnySales.has(r.id) || hasAnyCampaign.has(r.id) ? (
+                        // Deleting would remove their sales/budgets from past months' income, so only archiving is offered.
                         <ArchiveToggle id={r.id} archived={!!r.archived} name={r.name} />
                       ) : (
                         <DeleteButton action={deleteEmployee} id={r.id} confirmText={`למחוק את ${r.name}?`} label={`מחיקת ${r.name}`} />
